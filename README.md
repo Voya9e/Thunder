@@ -1,12 +1,12 @@
 # Thunder
-[![CI](https://github.com/gngpp/thunder/actions/workflows/CI.yml/badge.svg)](https://github.com/gngpp/thunder/actions/workflows/CI.yml)
+[![CI](https://github.com/Voya9e/Thunder/actions/workflows/CI.yml/badge.svg)](https://github.com/Voya9e/Thunder/actions/workflows/CI.yml)
 <a href="/LICENSE">
-    <img src="https://img.shields.io/github/license/gngpp/thunder?style=flat">
+    <img src="https://img.shields.io/github/license/Voya9e/Thunder?style=flat">
   </a>
-  <a href="https://github.com/gngpp/thunder/releases">
-    <img src="https://img.shields.io/github/release/gngpp/thunder.svg?style=flat">
-  </a><a href="hhttps://github.com/gngpp/thunder/releases">
-    <img src="https://img.shields.io/github/downloads/gngpp/xunlei/total?style=flat&?">
+  <a href="https://github.com/Voya9e/Thunder/releases">
+    <img src="https://img.shields.io/github/release/Voya9e/Thunder.svg?style=flat">
+  </a><a href="https://github.com/Voya9e/Thunder/releases">
+    <img src="https://img.shields.io/github/downloads/Voya9e/Thunder/total?style=flat">
   </a>
   [![Docker Image](https://img.shields.io/docker/pulls/gngpp/xunlei.svg)](https://hub.docker.com/r/gngpp/xunlei/)
 
@@ -55,12 +55,10 @@ yay -Syu thunder-nas
 
 ### Ubuntu(Other Linux)
 
-GitHub [Releases](https://github.com/gngpp/thunder/releases) 中有预编译的 deb包，二进制文件，以Ubuntu为例：
+从 [Releases](https://github.com/Voya9e/Thunder/releases) 中选择 `v` 开头的 Linux 版本，下载与 CPU 架构匹配的 `.deb`。在下载目录执行：
 
 ```shell
-wget https://github.com/gngpp/thunder/releases/download/v1.0.3/thunder_1.0.3_amd64.deb
-
-dpkg -i thunder_1.0.3_amd64.deb
+sudo dpkg -i "thunder-<版本号>-$(uname -m)-unknown-linux-musl.deb"
 
 # 安装迅雷，默认在线下载安装，如果需要设置更多参数请带上`-h`，查看说明
 thunder install
@@ -90,7 +88,7 @@ thunder log
 ### 自行编译
 
 ```shell
-git clone https://github.com/gngpp/thunder && cd thunder
+git clone https://github.com/Voya9e/Thunder.git && cd Thunder
 
 cargo build --release && mv target/release/thunder .
 ```
@@ -102,11 +100,16 @@ The package compiles this repository's Rust source for the target router.
 OpenWrt support remains experimental; review the feed README before installing
 it.
 
-For the CMCC RAX3000M eMMC on the official OpenWrt 25.12 line, run the manual
-[GitHub Actions package build](.github/workflows/build-rax3000m-emmc.yml). It
-targets `mediatek/filogic` and builds installable packages only; it does not
-build firmware images or bootloader files.
+### 发布 Linux 版本
 
+更新 `Cargo.toml` 中的版本并提交后，为该提交打上对应的 `v<版本号>` 标签并推送。例如，发布 1.0.4 时执行：
+
+```shell
+git tag v1.0.4
+git push origin v1.0.4
+```
+
+GitHub Actions 为 x86_64 和 aarch64 各生成一个 musl 二进制压缩包、一份压缩包 SHA-256 校验文件和一个 Debian 安装包。两个架构都构建成功后，工作流会发布这六个附件并生成发布说明。标签含 `alpha` 或 `beta` 时会标记为预发布。在分支上手动运行 Release 工作流可以验证构建。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持

@@ -1,29 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-set -e
+target=$1
+version=$2
+package="thunder-$version-$target"
+binary_dir="target/$target/release"
+mkdir -p uploads
 
-[ ! -d uploads ] && mkdir uploads
-
-root=$(pwd)
-target_list=(x86_64-unknown-linux-musl aarch64-unknown-linux-musl)
-for target in ${target_list[@]}; do
-
-  rustup target add $target
-  
-  # default feature
-  cargo zigbuild --release --target=$target
-  upx --lzma target/$target/release/thunder
-  cargo deb --target=$target --no-build --no-strip
-  cd target/$target/release
-  tar czvf thunder-$tag-$target.tar.gz thunder
-  shasum -a 256 thunder-$tag-$target.tar.gz >thunder-$tag-$target.tar.gz.sha256
-  mv thunder-$tag-$target.tar.gz $root/uploads/
-  mv thunder-$tag-$target.tar.gz.sha256 $root/uploads/
-  cd -
-  cd target/$target/debian
-  rename 's/.*/thunder-'$tag'-'$target'.deb/' *.deb
-  mv ./* $root/uploads/
-  cd -
-
-  ls -lah uploads
-done
+env "CC_${target//-/_}=musl-gcc" cargo build --release --target "$target"
+upx --lzma "$binary_dir/thunder"
+"$binary_dir/thunder" --version
+cargo deb --target "$target" --no-build --no-strip --output "uploads/$package.deb"
+tar -czf "uploads/$package.tar.gz" -C "$binary_dir" thunder
+(cd uploads && sha256sum "$package.tar.gz" > "$package.tar.gz.sha256")
