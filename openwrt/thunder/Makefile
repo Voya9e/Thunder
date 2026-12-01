@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=thunder
 PKG_VERSION:=1.0.3
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_LICENSE:=MIT
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
@@ -32,6 +32,10 @@ endef
 
 define Build/Compile
 	@test -x $(PKG_BUILD_DIR)/thunder
+endef
+
+define Package/thunder/conffiles
+/etc/config/thunder
 endef
 
 define Package/thunder/install

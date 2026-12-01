@@ -59,4 +59,17 @@ directory. For that reason the LuCI page does not provide a one-click core
 uninstall action; remove the OpenWrt packages through the system package
 manager, and back up data before manually removing core files.
 
+For storage that must be mounted before Thunder writes to it, add a section to
+`/etc/config/thunder`. The OpenWrt init script checks the mount during both
+core initialization and service start when a configured directory uses it.
 
+```uci
+config storage 'external_disk'
+	option path '/mnt/data'
+	option device '/dev/mmcblk0p6'
+```
+
+Use the actual mount point for `path`. The optional `device` must match the
+mount source shown in `/proc/mounts`. Add another section for each protected
+mount point or bind mount alias. Paths outside these mount points retain
+their usual behavior.

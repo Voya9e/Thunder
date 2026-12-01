@@ -35,6 +35,98 @@ valid_path() {
 	return 0
 }
 
+# Resolve existing symlinks even when the final directories do not exist yet.
+resolve_storage_path() {
+	local rest="${1#/}" resolved= component
+	while [ -n "$rest" ]; do
+		component="${rest%%/*}"
+		case "$rest" in
+			*/*) rest="${rest#*/}" ;;
+			*) rest= ;;
+		esac
+		case "$component" in
+			''|.) continue ;;
+			..) resolved="${resolved%/*}"; continue ;;
+		esac
+		resolved="$resolved/$component"
+		if [ -L "$resolved" ]; then
+			resolved="$(readlink -f "$resolved")" && [ -e "$resolved" ] || return 1
+			resolved="${resolved%/}"
+		fi
+	done
+	printf '%s\n' "${resolved:-/}"
+}
+
+check_storage_mount() {
+	local section="$1" mountpoint device path resolved uses_mount
+	shift
+	config_get mountpoint "$section" path
+	config_get device "$section" device
+	mountpoint="${mountpoint%/}"
+	if ! valid_path "$mountpoint"; then
+		storage_error="Invalid Thunder storage mount path in UCI section '$section'"
+		return 0
+	fi
+
+	for path do
+		uses_mount=0
+		case "$path" in "$mountpoint"|"$mountpoint"/*) uses_mount=1 ;; esac
+		resolved="$(resolve_storage_path "$path")" || {
+			storage_error="Cannot resolve Thunder storage path '$path'"
+			return 0
+		}
+		case "$resolved" in
+			"$mountpoint"|"$mountpoint"/*) ;;
+			*)
+				[ "$uses_mount" -eq 0 ] && continue
+				storage_error="Thunder storage path '$path' resolves outside '$mountpoint'"
+				return 0
+				;;
+		esac
+
+		# A plain directory or a read-only/foreign mount can appear at the same
+		# path. Check both the required mount and the one backing the directory.
+		if ! STORAGE_MOUNT="$mountpoint" STORAGE_PATH="$resolved" STORAGE_DEVICE="$device" awk '
+			BEGIN {
+				mount = ENVIRON["STORAGE_MOUNT"]
+				path = ENVIRON["STORAGE_PATH"]
+				device = ENVIRON["STORAGE_DEVICE"]
+			}
+			{
+				target = unescape($2)
+				if (target == mount)
+					mounted = writable($1, $4)
+				if ((target == path || index(path, target "/") == 1) && length(target) >= depth) {
+					depth = length(target)
+					backed = writable($1, $4)
+				}
+			}
+			END { exit !(mounted && backed) }
+			function writable(source, options) {
+				return (device == "" || unescape(source) == device) && options ~ /(^|,)rw(,|$)/
+			}
+			function unescape(value) {
+				gsub(/\\040/, " ", value)
+				gsub(/\\011/, "\t", value)
+				gsub(/\\134/, sprintf("%c", 92), value)
+				return value
+			}
+		' /proc/mounts; then
+			storage_error="Thunder storage '$path' requires a writable mount at '$mountpoint'${device:+ from $device}"
+			return 0
+		fi
+	done
+}
+
+check_storage() {
+	local storage_error=
+	config_foreach check_storage_mount storage "$@"
+	[ -z "$storage_error" ] && return 0
+	logger -t thunder "$storage_error"
+	printf '%s\n' "$storage_error" >&2
+	return 1
+}
+
 write_install_config() {
 	uid="$1"
 	gid="$2"
@@ -77,6 +169,7 @@ start_service() {
 			*) logger -t thunder "Set a panel password before listening beyond localhost"; return 1 ;;
 		esac
 	fi
+	check_storage "$config_path" "$download_path" "$mount_path" || return 1
 	write_install_config "$uid" "$gid" "$config_path" "$download_path" "$mount_path" || {
 		logger -t thunder "Invalid UID/GID or directory setting"; return 1;
 	}
@@ -108,6 +201,7 @@ install() {
 	config_get download_path main download_path /opt/thunder/downloads
 	config_get mount_path main mount_bind_download_path /thunder
 	[ -x "$THUNDER" ] || { echo "Missing $THUNDER" >&2; return 1; }
+	check_storage "$config_path" "$download_path" "$mount_path" || return 1
 	write_install_config "$uid" "$gid" "$config_path" "$download_path" "$mount_path" || {
 		echo "Invalid UID/GID or directory setting" >&2; return 1;
 	}
