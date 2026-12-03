@@ -110,3 +110,15 @@ ubus call luci.thunder status
 4. Switch between core and service logs. Test refresh, auto-scroll, copy and
    clear view. Clearing the viewer preserves router log files.
 5. Repeat with narrow/mobile layout, light/dark themes and both languages.
+
+### Build numbering
+
+Release workflow runs use Shanghai calendar dates and a daily revision, such as
+`20261203-r1`. Each new workflow run (including PR builds) counts once for both
+architectures. Re-running a job within the same run keeps its run number.
+Revisions continue through r10 and higher. Keep the day's workflow run history
+when issuing numbered builds. Existing v-prefixed tags still trigger publication.
+
+For SDK builds, export `THUNDER_BUILD_DATE=20261203` and
+`THUNDER_BUILD_REVISION=2` before building both packages to produce
+`20261203-r2`. Standalone SDK builds default to the current Shanghai date and r1.

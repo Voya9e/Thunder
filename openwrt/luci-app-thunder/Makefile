@@ -1,5 +1,8 @@
 include $(TOPDIR)/rules.mk
 
+PKG_VERSION:=$(if $(THUNDER_BUILD_DATE),$(THUNDER_BUILD_DATE),$(shell TZ=Asia/Shanghai date +%Y%m%d))
+PKG_RELEASE:=$(if $(THUNDER_BUILD_REVISION),$(THUNDER_BUILD_REVISION),1)
+
 LUCI_TITLE:=LuCI support for Thunder
 LUCI_DESCRIPTION:=Configure and monitor the Thunder remote download service.
 LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +thunder
