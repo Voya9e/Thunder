@@ -35,7 +35,7 @@ function status() {
 	const core_ready = access(`${CORE_DIR}/xunlei-pan-cli-web`, 'x') &&
 		access(`${CORE_DIR}/xunlei-pan-cli`, 'x') && access(`${CORE_DIR}/${launcher}`, 'x');
 	const pid = trim(read_command(`cat ${PIDFILE} 2>/dev/null`));
-	const running = match(pid, /^[0-9]+$/) != null && system(`kill -0 ${pid} 2>/dev/null`) == 0;
+	const running = match(pid, /^[0-9]+$/) != null && read_command(`readlink /proc/${pid}/exe 2>/dev/null`) == '/usr/bin/thunder';
 	const result = {
 		running,
 		active_bind: running ? read_command('cat /var/run/thunder-luci.bind 2>/dev/null') : '',
@@ -47,6 +47,7 @@ function status() {
 		version: installed ? read_command('/usr/bin/thunder --version 2>/dev/null') : '',
 		enabled: system('/etc/init.d/thunder enabled >/dev/null 2>&1') == 0,
 		install_log: read_command('tail -n 30 /tmp/thunder-install.log 2>/dev/null'),
+		last_failure: read_command('head -c 2048 /var/run/thunder-last-failure 2>/dev/null'),
 		service_log: read_command('tail -n 30 /tmp/thunder-service.log 2>/dev/null')
 	};
 	return result;

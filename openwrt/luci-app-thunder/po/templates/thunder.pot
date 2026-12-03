@@ -250,3 +250,6 @@ msgstr ""
 
 msgid "Leave blank for password-only login."
 msgstr ""
+
+msgid "Last service failure"
+msgstr ""

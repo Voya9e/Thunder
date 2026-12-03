@@ -176,6 +176,7 @@ return view.extend({
 					webPanelButton(s.running && s.active_bind)
 				])
 			]),
+			s.last_failure ? alert(_('Last service failure') + ' · ' + s.last_failure, 'warning') : '',
 			logbox(_('Recent output'), [ s.install_log, s.service_log ].filter(Boolean).join('\n\n')),
 			E('section', { 'class': 'thunder-panel' }, [
 				E('h3', [ _('Service') ]),

@@ -34,8 +34,7 @@ pub fn get_pid() -> Option<i32> {
 /// Start the daemon
 pub fn start() -> Result<()> {
     if let Some(pid) = get_pid() {
-        println!("Thunder is already running with pid: {pid}");
-        return Ok(());
+        anyhow::bail!("Thunder already has a PID file for {pid}");
     }
 
     check_root();
@@ -58,9 +57,7 @@ pub fn start() -> Result<()> {
         .stderr(stderr) // Redirect stderr to `/tmp/daemon.err`.
         .privileged_action(|| "Executed before drop privileges");
 
-    if let Some(err) = daemonize.start().err() {
-        eprintln!("Error: {err}")
-    }
+    daemonize.start()?;
 
     Ok(())
 }

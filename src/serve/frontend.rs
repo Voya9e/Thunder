@@ -1,5 +1,6 @@
 use super::{
     auth::{token, CHECK_AUTH, EXP},
+    cgi,
     error::AppError,
     ext::RequestExt,
     ConfigExt,
@@ -8,24 +9,16 @@ use crate::{constant, InstallConfig, Running, ServeConfig};
 use anyhow::Context;
 use anyhow::Result;
 use axum::{
-    body::{Body, StreamBody},
-    extract::State,
-    http::{header, HeaderName, HeaderValue, StatusCode},
+    body::Body,
+    extract::{FromRequest, State},
+    http::{header, Request, StatusCode},
     response::{Html, IntoResponse, Redirect, Response},
     routing::{any, get, post},
     Form, Json, Router,
 };
 use axum_server::{tls_rustls::RustlsConfig, AddrIncomingConfig, Handle, HttpConfig};
 use serde::Deserialize;
-use std::{
-    io::{BufRead, Read},
-    process::Stdio,
-    str::FromStr,
-    sync::Arc,
-    time::Duration,
-};
-use tokio::io::BufReader;
-use tokio_util::io::ReaderStream;
+use std::{process::Stdio, sync::Arc, time::Duration};
 use tower_http::trace;
 use tracing::Level;
 
@@ -40,7 +33,7 @@ struct User {
     password: String,
 }
 
-pub(super) struct FrontendServer(ServeConfig, InstallConfig, tokio::sync::mpsc::Receiver<()>);
+pub(super) struct FrontendServer(ServeConfig, InstallConfig, Handle);
 
 impl Running for FrontendServer {
     fn run(self) -> Result<()> {
@@ -52,7 +45,7 @@ impl FrontendServer {
     pub(super) fn new(
         serve_config: ServeConfig,
         install_config: InstallConfig,
-        graceful_shutdown: tokio::sync::mpsc::Receiver<()>,
+        graceful_shutdown: Handle,
     ) -> Self {
         Self(serve_config, install_config, graceful_shutdown)
     }
@@ -95,10 +88,7 @@ impl FrontendServer {
             .build();
 
         // Signal the server to shutdown using Handle.
-        let handle = Handle::new();
-
-        // Wait for the server to shutdown gracefully
-        tokio::spawn(graceful_shutdown_signal(handle.clone(), self.2));
+        let handle = self.2;
 
         // If tls_cert and tls_key is not None, use https
         let result = match (self.0.tls_cert, self.0.tls_key) {
@@ -123,11 +113,7 @@ impl FrontendServer {
             }
         };
 
-        if let Some(err) = result.err() {
-            log::warn!("Http Server error: {}", err);
-        }
-
-        Ok(())
+        result.with_context(|| format!("Web listener {}", self.0.bind))
     }
 }
 
@@ -181,11 +167,24 @@ async fn get_webman_login() -> Json<&'static str> {
 /// Any "/webman/3rdparty/pan-thunder-com/index.cgi/" handler
 async fn get_pan_thunder_com(
     State(conf): State<Arc<(ServeConfig, InstallConfig)>>,
-    req: RequestExt,
+    request: Request<Body>,
 ) -> Result<impl IntoResponse, AppError> {
-    if !req.uri.to_string().contains(constant::SYNOPKG_WEB_UI_HOME) {
+    if !request
+        .uri()
+        .to_string()
+        .contains(constant::SYNOPKG_WEB_UI_HOME)
+    {
         return Ok(Redirect::temporary(constant::SYNOPKG_WEB_UI_HOME).into_response());
     }
+
+    let permit = match cgi::SLOTS.try_acquire() {
+        Ok(permit) => permit,
+        Err(_) => return Ok(StatusCode::SERVICE_UNAVAILABLE.into_response()),
+    };
+    let req = match RequestExt::from_request(request, &()).await {
+        Ok(req) => req,
+        Err(response) => return Ok(response),
+    };
 
     // environment variables
     let envs = (&conf.0, &conf.1).envs()?;
@@ -244,53 +243,7 @@ async fn get_pan_thunder_com(
         cmd.env("CONTENT_LENGTH", h.to_str().unwrap_or_default());
     });
 
-    let mut child = cmd.spawn()?;
-
-    if let Some(body) = req.body {
-        if let Some(w) = child.stdin.as_mut() {
-            let mut r = BufReader::new(&body[..]);
-            tokio::io::copy(&mut r, w).await?;
-        }
-    }
-
-    // Wait for the child to exit
-    let output = child.wait_with_output().await?;
-
-    // Get status code
-    let mut status_code = 200;
-
-    // Response builder
-    let mut builder = Response::builder();
-
-    // Extract headers
-    let mut cursor = std::io::Cursor::new(output.stdout);
-    for header_res in cursor.by_ref().lines() {
-        let header = header_res?;
-        if header.is_empty() {
-            break;
-        }
-        if header.starts_with("getEnvs ") {
-            continue;
-        }
-
-        let (header, val) = header
-            .split_once(':')
-            .context("Failed to split_once header")?;
-        let val = &val[1..];
-
-        if header == "Status" {
-            status_code = val[0..3]
-                .parse()
-                .context("Status returned by CGI program is invalid")?;
-        } else {
-            builder = builder.header(HeaderName::from_str(header)?, HeaderValue::from_str(val)?);
-        }
-    }
-
-    Ok(builder
-        .status(status_code)
-        .body(StreamBody::from(ReaderStream::new(cursor)))?
-        .into_response())
+    Ok(cgi::execute(cmd, req.body, permit).await?)
 }
 
 /// Extract real request host (bind, port)
@@ -301,7 +254,7 @@ fn extract_real_host(req: &RequestExt) -> &str {
         .unwrap_or_default()
 }
 
-use axum::{http::Request, middleware::Next};
+use axum::middleware::Next;
 
 /// Auth middleware
 pub(crate) async fn auth_middleware<B>(
@@ -335,18 +288,4 @@ pub(crate) async fn auth_middleware<B>(
     }
 
     Err(Redirect::to("/login"))
-}
-
-/// Graceful shutdown signal
-async fn graceful_shutdown_signal(
-    handle: Handle,
-    mut graceful_shutdown: tokio::sync::mpsc::Receiver<()>,
-) {
-    tokio::select! {
-        _ = graceful_shutdown.recv() => {
-            println!("Received signal to shutdown");
-            handle.shutdown();
-            return ;
-        }
-    }
 }
