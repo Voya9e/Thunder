@@ -38,6 +38,7 @@ function status() {
 	const running = match(pid, /^[0-9]+$/) != null && system(`kill -0 ${pid} 2>/dev/null`) == 0;
 	const result = {
 		running,
+		active_bind: running ? read_command('cat /var/run/thunder-luci.bind 2>/dev/null') : '',
 		bind: cursor().get('thunder', 'main', 'bind') ?? DEFAULT_BIND,
 		installed,
 		core_ready,
@@ -61,26 +62,36 @@ function logs() {
 function save_config(req) {
 	const args = req.args;
 	if (!valid_path(args.config_path) || !valid_path(args.download_path) || !valid_path(args.mount_bind_download_path))
-		return { error: '目录必须是有效的绝对路径' };
+		return { error: 'Use absolute directory paths.' };
 	if (match(args.bind ?? '', /^[^\r\n]+:[0-9]+$/) == null)
-		return { error: '监听地址格式应为 IP:端口' };
+		return { error: 'Invalid listener.' };
 
+	const port = int(split(args.bind, ':')[-1]);
+	if (port < 1 || port > 65535) return { error: 'Invalid listener.' };
 	const uci = cursor();
+	for (let key in [ 'uid', 'gid' ]) {
+		if (args[key] && !match(args[key], /^[0-9]+$/))
+			return { error: 'Invalid UID/GID' };
+	}
+	for (let key in [ 'uid', 'gid' ])
+		if (args[key]) uci.set('thunder', 'main', key, args[key]);
 	uci.set('thunder', 'main', 'enabled', args.enabled == '1' ? '1' : '0');
 	uci.set('thunder', 'main', 'config_path', args.config_path);
 	uci.set('thunder', 'main', 'download_path', args.download_path);
 	uci.set('thunder', 'main', 'mount_bind_download_path', args.mount_bind_download_path);
 	uci.set('thunder', 'main', 'bind', args.bind);
-	uci.set('thunder', 'main', 'auth_password', args.auth_password ?? '');
+	if (args.update_user) uci.set('thunder', 'main', 'auth_user', args.auth_user ?? '');
+	if (!args.keep_password) uci.set('thunder', 'main', 'auth_password', args.auth_password ?? '');
 	if (!uci.commit('thunder')) {
 		uci.unload();
-		return { error: '保存 UCI 配置失败' };
+		return { error: 'Could not save settings.' };
 	}
 	uci.unload();
 
 	const enabled = args.enabled == '1';
-	run_command(enabled ? '/etc/init.d/thunder enable' : '/etc/init.d/thunder disable');
-	return { ok: true, message: '配置已保存；运行参数将在服务重启后生效' };
+	if (!run_command(enabled ? '/etc/init.d/thunder enable' : '/etc/init.d/thunder disable'))
+		return { error: 'Could not change boot settings.' };
+	return { ok: true, message: 'Saved. Restart Thunder to apply.' };
 }
 
 function set_boot(req) {
@@ -89,11 +100,11 @@ function set_boot(req) {
 	uci.set('thunder', 'main', 'enabled', enabled ? '1' : '0');
 	if (!uci.commit('thunder')) {
 		uci.unload();
-		return { ok: false, error: '保存开机启动配置失败' };
+		return { ok: false, error: 'Could not save boot settings.' };
 	}
 	uci.unload();
 	const ok = system(enabled ? '/etc/init.d/thunder enable' : '/etc/init.d/thunder disable') == 0;
-	return { ok, enabled, message: ok ? (enabled ? '已启用开机启动' : '已关闭开机启动') : '修改开机启动状态失败' };
+	return { ok, enabled, message: ok ? (enabled ? 'Boot enabled.' : 'Boot disabled.') : 'Could not change boot settings.' };
 }
 
 const methods = {
@@ -103,11 +114,14 @@ const methods = {
 		call: function() {
 			const uci = cursor();
 			const result = {};
+			result.uid = uci.get('thunder', 'main', 'uid') ?? '0';
+			result.gid = uci.get('thunder', 'main', 'gid') ?? '0';
 			result.enabled = uci.get('thunder', 'main', 'enabled') ?? '0';
 			result.config_path = uci.get('thunder', 'main', 'config_path') ?? '/opt/thunder';
 			result.download_path = uci.get('thunder', 'main', 'download_path') ?? '/opt/thunder/downloads';
 			result.mount_bind_download_path = uci.get('thunder', 'main', 'mount_bind_download_path') ?? '/thunder';
 			result.bind = uci.get('thunder', 'main', 'bind') ?? DEFAULT_BIND;
+			result.auth_user = uci.get('thunder', 'main', 'auth_user') ?? '';
 			result.auth_password_set = !!uci.get('thunder', 'main', 'auth_password');
 			uci.unload();
 			return result;
@@ -116,7 +130,7 @@ const methods = {
 	save_config: {
 		args: {
 			enabled: '', config_path: '', download_path: '',
-			mount_bind_download_path: '', bind: '', auth_password: ''
+			mount_bind_download_path: '', bind: '', auth_password: '', uid: '', gid: '', keep_password: false, auth_user: '', update_user: false
 		},
 		call: save_config
 	},
@@ -130,9 +144,9 @@ const methods = {
 	install: {
 		call: function() {
 			if (access('/var/lock/thunder-install.lock'))
-				return { ok: false, error: '迅雷核心正在初始化' };
+				return { ok: false, error: 'Initialization is running.' };
 			const ok = system('( /etc/init.d/thunder install >/tmp/thunder-install.log 2>&1 ) </dev/null >/dev/null 2>&1 &') == 0;
-			return { ok, message: ok ? '已启动核心初始化' : '无法启动核心初始化' };
+			return { ok, message: ok ? 'Initialization started.' : 'Could not start initialization.' };
 		}
 	}
 };

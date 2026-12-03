@@ -151,7 +151,7 @@ write_install_config() {
 }
 
 start_service() {
-	local uid gid config_path download_path mount_path bind auth_password
+	local uid gid config_path download_path mount_path bind auth_password auth_user
 	config_load thunder
 	config_get uid main uid 0
 	config_get gid main gid 0
@@ -160,10 +160,12 @@ start_service() {
 	config_get mount_path main mount_bind_download_path /thunder
 	config_get bind main bind 0.0.0.0:5055
 	config_get auth_password main auth_password ''
+	config_get auth_user main auth_user ''
 
 	[ -x "$THUNDER" ] || { logger -t thunder "Missing $THUNDER"; return 1; }
 	core_ready || { logger -t thunder "Core not initialized; use Services > Thunder > Settings to initialize it"; return 1; }
 	if [ -z "$auth_password" ]; then
+		[ -z "$auth_user" ] || { logger -t thunder "Panel username requires a password"; return 1; }
 		case "$bind" in
 			127.0.0.1:*|'[::1]':*) ;;
 			*) logger -t thunder "Set a panel password before listening beyond localhost"; return 1 ;;
@@ -179,7 +181,8 @@ start_service() {
 	procd_open_instance
 	procd_set_param command /usr/libexec/thunder-run "$THUNDER" run
 	procd_set_param env "THUNDER_BIND=$bind"
-	[ -z "$auth_password" ] || procd_set_param env "THUNDER_AUTH_PASS=$auth_password"
+	[ -z "$auth_password" ] || procd_append_param env "THUNDER_AUTH_PASS=$auth_password"
+	[ -z "$auth_user" ] || procd_append_param command --auth-user "$auth_user"
 	procd_set_param pidfile "$PIDFILE"
 	procd_set_param respawn 3600 5 5
 	procd_set_param stdout 1
