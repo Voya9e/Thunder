@@ -10,7 +10,32 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    outputs:
+      value: ${{ steps.number.outputs.value }}
+    steps:
+      - id: number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          created=$(gh api "$api/runs/$GITHUB_RUN_ID" --jq '.created_at')
+          day=$(TZ=Asia/Shanghai date -d "$created" +%F)
+          start=$(date -u -d "$day 00:00:00 +0800" +%FT%TZ)
+          end=$(date -u -d "$day 23:59:59 +0800" +%FT%TZ)
+          # Rank runs by workflow run number, independent of matrix job order.
+          runs=$(gh api --paginate -X GET "$api/workflows/Release.yml/runs" \
+            -f created="$start..$end" -F per_page=100 --jq '.workflow_runs[].run_number')
+          revision=$(awk -v n="$GITHUB_RUN_NUMBER" '$1 <= n { count++ } $1 == n { found=1 } END { if (!found) exit 1; print count }' <<< "$runs")
+          echo "value=${day//-/}-r$revision" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: version
     strategy:
       matrix:
         include:
@@ -33,9 +58,7 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: |
-          version=latest
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then version="${GITHUB_REF_NAME#v}"; fi
-          bash .github/build.sh "$TARGET" "$version"
+          bash .github/build.sh "$TARGET" "${{ needs.version.outputs.value }}"
       - uses: actions/upload-artifact@v4
         with:
           name: thunder-${{ matrix.target }}
@@ -43,7 +66,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [version, build]
     if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
     runs-on: ubuntu-24.04
     permissions:
@@ -56,6 +79,7 @@ jobs:
           path: uploads
       - uses: softprops/action-gh-release@v3
         with:
+          name: ${{ needs.version.outputs.value }}
           files: uploads/*
           fail_on_unmatched_files: true
           generate_release_notes: true
