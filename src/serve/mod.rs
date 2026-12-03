@@ -1,5 +1,6 @@
 mod auth;
 mod backend;
+mod cgi;
 mod error;
 mod ext;
 mod frontend;
