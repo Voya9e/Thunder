@@ -193,14 +193,10 @@ fn main() -> Result<()> {
         }
         Commands::Run(server_config) => {
             let install_config = InstallConfig::read_from_file()?;
-            #[cfg(target_os = "linux")]
-            before_action(&install_config)?;
             serve::Serve::new(server_config, install_config).run()?;
         }
         Commands::Start(server_config) => {
             let install_config = InstallConfig::read_from_file()?;
-            #[cfg(target_os = "linux")]
-            before_action(&install_config)?;
             daemon::start()?;
             serve::Serve::new(server_config, install_config).run()?;
         }
@@ -213,30 +209,6 @@ fn main() -> Result<()> {
         Commands::Log => {
             daemon::log()?;
         }
-    }
-    Ok(())
-}
-
-/// Running before the daemon starts, execute the following code
-#[cfg(target_os = "linux")]
-fn before_action(install_config: &InstallConfig) -> Result<()> {
-    use nix::mount::MsFlags;
-
-    let _ = nix::mount::umount(&install_config.mount_bind_download_path);
-    if nix::mount::mount(
-        Some(&install_config.download_path),
-        &install_config.mount_bind_download_path,
-        <Option<&'static [u8]>>::None,
-        MsFlags::MS_BIND,
-        <Option<&'static [u8]>>::None,
-    )
-    .is_err()
-    {
-        anyhow::bail!(
-            "Mount {} to {} failed",
-            install_config.download_path.display(),
-            install_config.mount_bind_download_path.display()
-        );
     }
     Ok(())
 }

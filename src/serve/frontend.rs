@@ -40,7 +40,7 @@ struct User {
     password: String,
 }
 
-pub(super) struct FrontendServer(ServeConfig, InstallConfig, tokio::sync::mpsc::Receiver<()>);
+pub(super) struct FrontendServer(ServeConfig, InstallConfig, Handle);
 
 impl Running for FrontendServer {
     fn run(self) -> Result<()> {
@@ -52,7 +52,7 @@ impl FrontendServer {
     pub(super) fn new(
         serve_config: ServeConfig,
         install_config: InstallConfig,
-        graceful_shutdown: tokio::sync::mpsc::Receiver<()>,
+        graceful_shutdown: Handle,
     ) -> Self {
         Self(serve_config, install_config, graceful_shutdown)
     }
@@ -95,10 +95,7 @@ impl FrontendServer {
             .build();
 
         // Signal the server to shutdown using Handle.
-        let handle = Handle::new();
-
-        // Wait for the server to shutdown gracefully
-        tokio::spawn(graceful_shutdown_signal(handle.clone(), self.2));
+        let handle = self.2;
 
         // If tls_cert and tls_key is not None, use https
         let result = match (self.0.tls_cert, self.0.tls_key) {
@@ -123,11 +120,7 @@ impl FrontendServer {
             }
         };
 
-        if let Some(err) = result.err() {
-            log::warn!("Http Server error: {}", err);
-        }
-
-        Ok(())
+        result.with_context(|| format!("Web listener {}", self.0.bind))
     }
 }
 
@@ -335,18 +328,4 @@ pub(crate) async fn auth_middleware<B>(
     }
 
     Err(Redirect::to("/login"))
-}
-
-/// Graceful shutdown signal
-async fn graceful_shutdown_signal(
-    handle: Handle,
-    mut graceful_shutdown: tokio::sync::mpsc::Receiver<()>,
-) {
-    tokio::select! {
-        _ = graceful_shutdown.recv() => {
-            println!("Received signal to shutdown");
-            handle.shutdown();
-            return ;
-        }
-    }
 }

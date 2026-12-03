@@ -250,3 +250,6 @@ msgstr "面板用户名"
 
 msgid "Leave blank for password-only login."
 msgstr "留空时仅验证密码。"
+
+msgid "Last service failure"
+msgstr "最近一次服务故障"
