@@ -157,6 +157,9 @@ pub struct ServeConfig {
     /// enable debug
     #[clap(long, env = "THUNDER_DEBUG")]
     debug: bool,
+    /// Optional panel username (requires a password)
+    #[arg(long, env = "THUNDER_AUTH_USER", requires = "auth_password")]
+    auth_user: Option<String>,
     /// Authentication password
     #[arg(short = 'w', long, env = "THUNDER_AUTH_PASS")]
     auth_password: Option<String>,

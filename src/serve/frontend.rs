@@ -36,6 +36,7 @@ const LOGIN_HTML: &str = include_str!("../static/login.html");
 
 #[derive(Deserialize)]
 struct User {
+    username: Option<String>,
     password: String,
 }
 
@@ -139,13 +140,22 @@ fn authentication(auth_password: &str) -> bool {
 }
 
 /// GET /login handler
-async fn get_login() -> Html<&'static str> {
-    Html(LOGIN_HTML)
+async fn get_login(State(conf): State<Arc<(ServeConfig, InstallConfig)>>) -> Html<String> {
+    let field = if conf.0.auth_user.is_some() {
+        r#"<input required name="username" placeholder="Username" aria-label="Username" autocomplete="username">"#
+    } else {
+        ""
+    };
+    Html(LOGIN_HTML.replace("<!--username-->", field))
 }
 
 /// POST Login handler
-async fn post_login(user: Form<User>) -> Result<impl IntoResponse, Redirect> {
-    if authentication(user.password.as_str()) {
+async fn post_login(
+    State(conf): State<Arc<(ServeConfig, InstallConfig)>>,
+    user: Form<User>,
+) -> Result<impl IntoResponse, Redirect> {
+    let valid_user = conf.0.auth_user.is_none() || conf.0.auth_user == user.username;
+    if valid_user && authentication(user.password.as_str()) {
         if let Ok(token) = token::generate_token() {
             let resp = Response::builder()
                 .header(header::LOCATION, constant::SYNOPKG_WEB_UI_HOME)

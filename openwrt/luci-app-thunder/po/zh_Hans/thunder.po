@@ -1,0 +1,252 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Active listener"
+msgstr "当前监听地址"
+
+msgid "Advanced settings"
+msgstr "高级设置"
+
+msgid "Auto-scroll"
+msgstr "自动滚动"
+
+msgid "Bash dependency"
+msgstr "Bash 依赖"
+
+msgid "Basic settings"
+msgstr "基础设置"
+
+msgid "Bind mount path visible to the Thunder core."
+msgstr "通过 bind mount 映射给迅雷核心使用的目录。"
+
+msgid "Boot disabled."
+msgstr "已关闭开机启动"
+
+msgid "Boot enabled."
+msgstr "已启用开机启动"
+
+msgid "Check the listening address, port, absolute paths and numeric IDs."
+msgstr "请检查监听地址、端口、绝对路径和 UID/GID。"
+
+msgid "Clear view"
+msgstr "清空当前视图"
+
+msgid "Configuration directory"
+msgstr "配置目录"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy manually"
+msgstr "请手动复制选中的日志"
+
+msgid "Core download mount"
+msgstr "迅雷内下载路径"
+
+msgid "Core log"
+msgstr "核心日志"
+
+msgid "Could not change boot settings."
+msgstr "修改开机启动状态失败"
+
+msgid "Could not save boot settings."
+msgstr "保存开机启动配置失败"
+
+msgid "Could not save settings."
+msgstr "保存 UCI 配置失败"
+
+msgid "Could not start initialization."
+msgstr "无法启动核心初始化"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "Download directory"
+msgstr "下载目录"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "For testing only. Remove after testing."
+msgstr "仅供测试，测试完成后请自觉删除。"
+
+msgid "Group ID (GID)"
+msgstr "运行组 GID"
+
+msgid "Initialization is running."
+msgstr "迅雷核心正在初始化"
+
+msgid "Initialization started."
+msgstr "已启动核心初始化"
+
+msgid "Initialize core"
+msgstr "下载并初始化核心"
+
+msgid "Initialize the core in Settings. Internet access is required."
+msgstr "核心尚未初始化。请在“插件设置”中下载并初始化；此操作需要路由器可以访问互联网。"
+
+msgid "Initialized"
+msgstr "已初始化"
+
+msgid "Initializing"
+msgstr "初始化中"
+
+msgid "Install Bash to use the NAS assistant and speed-test plugins."
+msgstr "NAS 小星和测速插件依赖 Bash，请先安装 bash 软件包。"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Invalid UID/GID"
+msgstr "UID/GID 无效"
+
+msgid "Invalid listener."
+msgstr "监听地址格式应为 IP:端口"
+
+msgid "Leave blank to keep the current password."
+msgstr "留空保留当前密码。"
+
+msgid "Listen address"
+msgstr "监听地址"
+
+msgid "Log source"
+msgstr "日志来源"
+
+msgid "Logs"
+msgstr "运行日志"
+
+msgid "Missing"
+msgstr "未安装"
+
+msgid "No recent output"
+msgstr "暂无操作输出"
+
+msgid "Numeric group ID"
+msgstr "填写数字组 ID"
+
+msgid "Numeric user ID"
+msgstr "填写数字用户 ID"
+
+msgid "Open web panel"
+msgstr "打开 Web 界面"
+
+msgid "Operation completed"
+msgstr "操作完成"
+
+msgid "Operation failed"
+msgstr "操作失败"
+
+msgid "Overview"
+msgstr "运行状态"
+
+msgid "Panel authentication"
+msgstr "面板认证"
+
+msgid "Panel password"
+msgstr "面板密码"
+
+msgid "RPC request failed"
+msgstr "RPC 请求失败"
+
+msgid "Recent output"
+msgstr "最近的操作输出"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Remove stored password"
+msgstr "移除已保存的密码"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Restart the service after changing its settings."
+msgstr "配置迅雷内核、保存目录和监听地址后，请重启服务使设置生效。"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Save settings"
+msgstr "保存设置"
+
+msgid "Save the settings first. Initialization downloads and extracts the Synology SPK and requires internet access."
+msgstr "仅在点击时从迅雷服务器下载并解包 Synology SPK；需要路由器可以访问互联网。初始化前请先保存配置。"
+
+msgid "Saved. Restart Thunder to apply."
+msgstr "配置已保存，重启迅雷后生效。"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "Service log"
+msgstr "服务日志"
+
+msgid "Service status"
+msgstr "服务状态"
+
+msgid "Set a password for access beyond localhost."
+msgstr "监听非本机地址时必须设置密码。"
+
+msgid "Settings"
+msgstr "插件设置"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Start at boot"
+msgstr "开机启动"
+
+msgid "Start the service with a browser-accessible address."
+msgstr "请在插件设置中配置可从浏览器访问的监听地址。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "This panel uses password-only login. A username is unnecessary."
+msgstr "此面板仅使用密码登录，无需用户名。"
+
+msgid "Thunder"
+msgstr "迅雷"
+
+msgid "Thunder CLI"
+msgstr "迅雷命令行程序"
+
+msgid "Thunder core"
+msgstr "迅雷核心"
+
+msgid "Thunder provides remote downloads using the Synology Xunlei package."
+msgstr "Thunder 从迅雷群晖套件中提取，用于发行版 Linux（支持 OpenWrt / Alpine / Docker）的迅雷远程下载服务。"
+
+msgid "Uninitialized"
+msgstr "未初始化"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Use IP:port or [IPv6]:port. The default port is 5055."
+msgstr "格式为 IP:端口 或 [IPv6]:端口，默认端口为 5055。"
+
+msgid "Use absolute directory paths."
+msgstr "目录必须是有效的绝对路径"
+
+msgid "Use an absolute path on persistent storage."
+msgstr "绝对路径，建议放在有持久存储空间的位置。"
+
+msgid "Use an absolute path on the download volume, such as /mnt/data/downloads."
+msgstr "填写下载盘的绝对路径，例如 /mnt/data/downloads。"
+
+msgid "User ID (UID)"
+msgstr "运行用户 UID"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Panel username"
+msgstr "面板用户名"
+
+msgid "Leave blank for password-only login."
+msgstr "留空时仅验证密码。"

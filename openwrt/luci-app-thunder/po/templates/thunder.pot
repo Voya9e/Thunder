@@ -1,0 +1,252 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Active listener"
+msgstr ""
+
+msgid "Advanced settings"
+msgstr ""
+
+msgid "Auto-scroll"
+msgstr ""
+
+msgid "Bash dependency"
+msgstr ""
+
+msgid "Basic settings"
+msgstr ""
+
+msgid "Bind mount path visible to the Thunder core."
+msgstr ""
+
+msgid "Boot disabled."
+msgstr ""
+
+msgid "Boot enabled."
+msgstr ""
+
+msgid "Check the listening address, port, absolute paths and numeric IDs."
+msgstr ""
+
+msgid "Clear view"
+msgstr ""
+
+msgid "Configuration directory"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy manually"
+msgstr ""
+
+msgid "Core download mount"
+msgstr ""
+
+msgid "Core log"
+msgstr ""
+
+msgid "Could not change boot settings."
+msgstr ""
+
+msgid "Could not save boot settings."
+msgstr ""
+
+msgid "Could not save settings."
+msgstr ""
+
+msgid "Could not start initialization."
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Download directory"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "For testing only. Remove after testing."
+msgstr ""
+
+msgid "Group ID (GID)"
+msgstr ""
+
+msgid "Initialization is running."
+msgstr ""
+
+msgid "Initialization started."
+msgstr ""
+
+msgid "Initialize core"
+msgstr ""
+
+msgid "Initialize the core in Settings. Internet access is required."
+msgstr ""
+
+msgid "Initialized"
+msgstr ""
+
+msgid "Initializing"
+msgstr ""
+
+msgid "Install Bash to use the NAS assistant and speed-test plugins."
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Invalid UID/GID"
+msgstr ""
+
+msgid "Invalid listener."
+msgstr ""
+
+msgid "Leave blank to keep the current password."
+msgstr ""
+
+msgid "Listen address"
+msgstr ""
+
+msgid "Log source"
+msgstr ""
+
+msgid "Logs"
+msgstr ""
+
+msgid "Missing"
+msgstr ""
+
+msgid "No recent output"
+msgstr ""
+
+msgid "Numeric group ID"
+msgstr ""
+
+msgid "Numeric user ID"
+msgstr ""
+
+msgid "Open web panel"
+msgstr ""
+
+msgid "Operation completed"
+msgstr ""
+
+msgid "Operation failed"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Panel authentication"
+msgstr ""
+
+msgid "Panel password"
+msgstr ""
+
+msgid "RPC request failed"
+msgstr ""
+
+msgid "Recent output"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Remove stored password"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Restart the service after changing its settings."
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Save the settings first. Initialization downloads and extracts the Synology SPK and requires internet access."
+msgstr ""
+
+msgid "Saved. Restart Thunder to apply."
+msgstr ""
+
+msgid "Service"
+msgstr ""
+
+msgid "Service log"
+msgstr ""
+
+msgid "Service status"
+msgstr ""
+
+msgid "Set a password for access beyond localhost."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start at boot"
+msgstr ""
+
+msgid "Start the service with a browser-accessible address."
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "This panel uses password-only login. A username is unnecessary."
+msgstr ""
+
+msgid "Thunder"
+msgstr ""
+
+msgid "Thunder CLI"
+msgstr ""
+
+msgid "Thunder core"
+msgstr ""
+
+msgid "Thunder provides remote downloads using the Synology Xunlei package."
+msgstr ""
+
+msgid "Uninitialized"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Use IP:port or [IPv6]:port. The default port is 5055."
+msgstr ""
+
+msgid "Use absolute directory paths."
+msgstr ""
+
+msgid "Use an absolute path on persistent storage."
+msgstr ""
+
+msgid "Use an absolute path on the download volume, such as /mnt/data/downloads."
+msgstr ""
+
+msgid "User ID (UID)"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Panel username"
+msgstr ""
+
+msgid "Leave blank for password-only login."
+msgstr ""

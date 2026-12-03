@@ -2,6 +2,7 @@
 # OpenWrt's procd may set this for line-buffered service logs. It breaks the
 # bundled Xunlei launcher, so keep it out of Thunder and its child processes.
 unset LD_PRELOAD
+printf '%s\n' "$THUNDER_BIND" > /var/run/thunder-luci.bind
 echo "$$" > /var/run/thunder-luci.pid
 exec "$@"
 

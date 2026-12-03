@@ -73,3 +73,40 @@ Use the actual mount point for `path`. The optional `device` must match the
 mount source shown in `/proc/mounts`. Add another section for each protected
 mount point or bind mount alias. Paths outside these mount points retain
 their usual behavior.
+
+### LuCI deployment and verification (OpenWrt 25.12)
+
+In the SDK, select the target architecture, both Thunder packages, and
+Simplified Chinese under LuCI languages. After building the target-specific
+Rust binary as above, run these commands from the SDK directory:
+
+```sh
+make defconfig
+make package/feeds/thunder/thunder/compile V=s
+make package/feeds/thunder/luci-app-thunder/compile V=s
+find bin/packages -name '*thunder*.apk'
+```
+
+Copy the matching thunder, luci-app-thunder and luci-i18n-thunder-zh-cn APKs
+to /tmp on the router. Install the local packages together and reload rpcd:
+
+```sh
+apk add --allow-untrusted /tmp/thunder-*.apk /tmp/luci-app-thunder-*.apk /tmp/luci-i18n-thunder-zh-cn-*.apk
+/etc/init.d/rpcd restart
+ubus -v list luci.thunder
+ubus call luci.thunder config
+ubus call luci.thunder status
+```
+
+1. Sign in again. In Services → Thunder → Settings, set a writable download
+   directory, UID/GID and a password. Save. Change just the port and confirm
+   that config still reports auth_password_set. With a panel username set, verify a fresh browser session requires both
+   credentials. Leave the username blank to use password-only login. UID/GID control file ownership and installer arguments.
+2. Initialize the core, then start Thunder. Check version, core readiness and
+   active listener in Overview. Open the panel and sign in. Change the configured
+   port while running: the link should switch only after restarting Thunder.
+3. Stop and start the service and observe status within five seconds. Test
+   the boot setting against /etc/init.d/thunder enabled.
+4. Switch between core and service logs. Test refresh, auto-scroll, copy and
+   clear view. Clearing the viewer preserves router log files.
+5. Repeat with narrow/mobile layout, light/dark themes and both languages.
