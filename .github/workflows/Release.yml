@@ -4,19 +4,13 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  ci:
-    name: CI
-    uses: ./.github/workflows/CI.yml
-
   version:
-    needs: ci
     runs-on: ubuntu-24.04
     permissions:
       actions: read

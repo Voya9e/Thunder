@@ -102,9 +102,9 @@ it.
 
 ### 发布 Linux 版本
 
-推送到 `main` 或在 `main` 手动运行 Release 工作流时，GitHub Actions 先执行 CI 的 Rustfmt 检查。通过后分别编译 x86_64 和 aarch64，两个架构都成功后自动发布 GitHub Release。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
+向 `main` 提交或更新 PR 时，CI 执行 Rustfmt 检查。检查通过后合并 PR，合并产生的 `main` 推送触发 Release 工作流，分别编译 x86_64 和 aarch64，两个架构都成功后自动发布 GitHub Release。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
 
-每个架构提供 musl 二进制压缩包、SHA-256 校验文件和 Debian 安装包。PR 构建的产物可在 Actions 下载。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
+每个架构提供 musl 二进制压缩包、SHA-256 校验文件和 Debian 安装包。需要重新构建时，可在已合并的 `main` 上手动运行 Release。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持
