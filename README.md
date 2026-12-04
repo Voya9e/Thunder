@@ -102,14 +102,9 @@ it.
 
 ### 发布 Linux 版本
 
-更新 `Cargo.toml` 中的版本并提交后，为该提交打上对应的 `v<版本号>` 标签并推送。例如，发布 1.0.4 时执行：
+推送到 `main` 或在 `main` 手动运行 Release 工作流时，GitHub Actions 先执行 CI 的 Rustfmt 检查。通过后分别编译 x86_64 和 aarch64，两个架构都成功后自动发布 GitHub Release。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
 
-```shell
-git tag v1.0.4
-git push origin v1.0.4
-```
-
-GitHub Actions 为 x86_64 和 aarch64 各生成一个 musl 二进制压缩包、一份压缩包 SHA-256 校验文件和一个 Debian 安装包。推送到 main、创建或更新 PR、手动运行工作流或推送 v 开头的标签时，工作流先运行 CI 格式检查，通过后才编译。分支和 PR 构建的产物可在 Actions 中下载。使用 v 开头的标签且两个架构都构建成功后，工作流会发布这六个附件并生成发布说明。标签含 `alpha` 或 `beta` 时会标记为预发布。在分支上手动运行 Release 工作流可以验证构建。
+每个架构提供 musl 二进制压缩包、SHA-256 校验文件和 Debian 安装包。PR 构建的产物可在 Actions 下载。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持
