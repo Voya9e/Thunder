@@ -1,5 +1,5 @@
 # Thunder
-[![CI](https://github.com/Voya9e/Thunder/actions/workflows/CI.yml/badge.svg)](https://github.com/Voya9e/Thunder/actions/workflows/CI.yml)
+[![Release](https://github.com/Voya9e/Thunder/actions/workflows/Release.yml/badge.svg)](https://github.com/Voya9e/Thunder/actions/workflows/Release.yml)
 <a href="/LICENSE">
     <img src="https://img.shields.io/github/license/Voya9e/Thunder?style=flat">
   </a>
@@ -109,7 +109,7 @@ git tag v1.0.4
 git push origin v1.0.4
 ```
 
-GitHub Actions 为 x86_64 和 aarch64 各生成一个 musl 二进制压缩包、一份压缩包 SHA-256 校验文件和一个 Debian 安装包。两个架构都构建成功后，工作流会发布这六个附件并生成发布说明。标签含 `alpha` 或 `beta` 时会标记为预发布。在分支上手动运行 Release 工作流可以验证构建。
+GitHub Actions 为 x86_64 和 aarch64 各生成一个 musl 二进制压缩包、一份压缩包 SHA-256 校验文件和一个 Debian 安装包。推送到 main、创建或更新 PR、手动运行工作流或推送 v 开头的标签时，工作流先运行 CI 格式检查，通过后才编译。分支和 PR 构建的产物可在 Actions 中下载。使用 v 开头的标签且两个架构都构建成功后，工作流会发布这六个附件并生成发布说明。标签含 `alpha` 或 `beta` 时会标记为预发布。在分支上手动运行 Release 工作流可以验证构建。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持
