@@ -36,33 +36,121 @@ jobs:
 
   build:
     needs: version
-    strategy:
-      matrix:
-        include:
-          - target: x86_64-unknown-linux-musl
-            runner: ubuntu-24.04
-          - target: aarch64-unknown-linux-musl
-            runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
+    name: OpenWrt 25.12.6 · mediatek/filogic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PACKAGE_VERSION: ${{ needs.version.outputs.value }}
+      SDK_URL: https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/openwrt-sdk-25.12.6-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+      SDK_SHA256: 1c04ac47bdfc361d6aab299eb520d570e368013dedcb8d29cf39dc7168ae642e
+
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Rust for RAX3000M
+        uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
-      - name: Install packaging tools
+          targets: aarch64-unknown-linux-musl
+
+      - name: Set up Zig cross linker
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.13.0
+
+      - name: Compile this repository's Thunder source
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y musl-tools upx-ucl
-          cargo install cargo-deb --locked
-      - name: Build Linux packages
-        env:
-          TARGET: ${{ matrix.target }}
+          cargo install cargo-zigbuild --version 0.24.1 --locked
+          cat > "$RUNNER_TEMP/aarch64-linux-musl-cc" <<'EOF'
+          #!/usr/bin/env bash
+          args=()
+          while (($#)); do
+            case "$1" in
+              --target=aarch64-unknown-linux-musl) shift ;;
+              --target)
+                if [[ "${2:-}" == aarch64-unknown-linux-musl ]]; then shift 2; else args+=("$1"); shift; fi
+                ;;
+              *) args+=("$1"); shift ;;
+            esac
+          done
+          exec zig cc -target aarch64-linux-musl "${args[@]}"
+          EOF
+          cat > "$RUNNER_TEMP/aarch64-linux-musl-cxx" <<'EOF'
+          #!/usr/bin/env bash
+          args=()
+          while (($#)); do
+            case "$1" in
+              --target=aarch64-unknown-linux-musl) shift ;;
+              --target)
+                if [[ "${2:-}" == aarch64-unknown-linux-musl ]]; then shift 2; else args+=("$1"); shift; fi
+                ;;
+              *) args+=("$1"); shift ;;
+            esac
+          done
+          exec zig c++ -target aarch64-linux-musl "${args[@]}"
+          EOF
+          chmod +x "$RUNNER_TEMP/aarch64-linux-musl-cc" "$RUNNER_TEMP/aarch64-linux-musl-cxx"
+          export CC_aarch64_unknown_linux_musl="$RUNNER_TEMP/aarch64-linux-musl-cc"
+          export CXX_aarch64_unknown_linux_musl="$RUNNER_TEMP/aarch64-linux-musl-cxx"
+          export AR_aarch64_unknown_linux_musl="zig ar"
+          export RUSTFLAGS="-C target-cpu=cortex-a53"
+          cargo zigbuild --release --target aarch64-unknown-linux-musl
+          test -x target/aarch64-unknown-linux-musl/release/thunder
+          echo "THUNDER_BIN=$GITHUB_WORKSPACE/target/aarch64-unknown-linux-musl/release/thunder" >> "$GITHUB_ENV"
+
+      - name: Install SDK archive tools
         run: |
-          bash .github/build.sh "$TARGET" "${{ needs.version.outputs.value }}"
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y zstd
+
+      - name: Download and verify RAX3000M SDK
+        run: |
+          curl --fail --location --retry 3 "$SDK_URL" -o "$RUNNER_TEMP/openwrt-sdk.tar.zst"
+          echo "$SDK_SHA256  $RUNNER_TEMP/openwrt-sdk.tar.zst" | sha256sum --check --status
+
+      - name: Prepare SDK and package feeds
+        run: |
+          mkdir "$RUNNER_TEMP/openwrt-sdk"
+          tar --zstd -xf "$RUNNER_TEMP/openwrt-sdk.tar.zst" \
+            --strip-components=1 -C "$RUNNER_TEMP/openwrt-sdk"
+          cd "$RUNNER_TEMP/openwrt-sdk"
+          cp feeds.conf.default feeds.conf
+          printf 'src-link thunder %s/openwrt\n' "$GITHUB_WORKSPACE" >> feeds.conf
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Select packages for the RAX3000M target
+        working-directory: ${{ runner.temp }}/openwrt-sdk
+        run: |
+          printf '%s\n' \
+            'CONFIG_PACKAGE_thunder=y' \
+            'CONFIG_PACKAGE_luci-app-thunder=y' >> .config
+          make defconfig
+
+      - name: Compile packages
+        working-directory: ${{ runner.temp }}/openwrt-sdk
+        run: |
+          make -j"$(nproc)" V=s THUNDER_BIN="$THUNDER_BIN" \
+            THUNDER_BUILD_DATE="${PACKAGE_VERSION%-r*}" THUNDER_BUILD_REVISION="${PACKAGE_VERSION##*-r}" \
+            package/feeds/thunder/thunder/compile package/feeds/thunder/luci-app-thunder/compile
+
+      - name: Collect router APKs
+        working-directory: ${{ runner.temp }}/openwrt-sdk
+        run: |
+          mkdir "$GITHUB_WORKSPACE/uploads"
+          for package in thunder luci-app-thunder; do
+            mapfile -t matches < <(find bin/packages/aarch64_cortex-a53 -type f -name "$package-$PACKAGE_VERSION.apk")
+            if (( ${#matches[@]} != 1 )); then
+              echo "Expected one $package-$PACKAGE_VERSION.apk, found ${#matches[@]}" >&2
+              exit 1
+            fi
+            cp "${matches[0]}" "$GITHUB_WORKSPACE/uploads/"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
-          name: thunder-${{ matrix.target }}
-          path: uploads/*
+          name: thunder-rax3000m-emmc
+          path: uploads/*.apk
           if-no-files-found: error
 
   publish:
@@ -74,15 +162,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: thunder-*
-          merge-multiple: true
+          name: thunder-rax3000m-emmc
           path: uploads
       - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', needs.version.outputs.value) }}
           target_commitish: ${{ github.sha }}
           name: ${{ needs.version.outputs.value }}
-          files: uploads/*
+          files: uploads/*.apk
           fail_on_unmatched_files: true
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
