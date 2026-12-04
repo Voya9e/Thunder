@@ -55,7 +55,7 @@ yay -Syu thunder-nas
 
 ### Ubuntu(Other Linux)
 
-从 [Releases](https://github.com/Voya9e/Thunder/releases) 中选择 `v` 开头的 Linux 版本，下载与 CPU 架构匹配的 `.deb`。在下载目录执行：
+如需安装历史版本的 Debian 包，请下载与 CPU 架构匹配的旧版 `.deb`，在下载目录执行：
 
 ```shell
 sudo dpkg -i "thunder-<版本号>-$(uname -m)-unknown-linux-musl.deb"
@@ -100,11 +100,11 @@ The package compiles this repository's Rust source for the target router.
 OpenWrt support remains experimental; review the feed README before installing
 it.
 
-### 发布 Linux 版本
+### 发布 RAX3000M eMMC 安装包
 
-向 `main` 提交或更新 PR 时，CI 执行 Rustfmt 检查。检查通过后合并 PR，合并产生的 `main` 推送触发 Release 工作流，分别编译 x86_64 和 aarch64，两个架构都成功后自动发布 GitHub Release。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
+向 `main` 提交或更新 PR 时，CI 执行 Rustfmt 检查。检查通过后合并 PR，合并产生的 `main` 推送触发 Release 工作流，使用 OpenWrt 25.12.6 的 mediatek/filogic SDK 为 RAX3000M eMMC 打包。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
 
-每个架构提供 musl 二进制压缩包、SHA-256 校验文件和 Debian 安装包。需要重新构建时，可在已合并的 `main` 上手动运行 Release。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
+两个 APK 都生成后，自动发布到 [Releases](https://github.com/Voya9e/Thunder/releases)。下载同一版本的 `thunder`（aarch64_cortex-a53 后端）和 `luci-app-thunder`（架构通用的 LuCI 界面）。需要重新构建时，可在已合并的 `main` 上手动运行 Release。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持
