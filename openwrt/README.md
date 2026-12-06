@@ -98,7 +98,7 @@ ubus call luci.thunder config
 ubus call luci.thunder status
 ```
 
-1. Sign in again. In Services → Thunder → Settings, set a writable download
+1. Sign in again. In Services → Thunder, open the Settings form and set a writable download
    directory, UID/GID and a password. Save. Change just the port and confirm
    that config still reports auth_password_set. With a panel username set, verify a fresh browser session requires both
    credentials. Leave the username blank to use password-only login. UID/GID control file ownership and installer arguments.
@@ -107,7 +107,7 @@ ubus call luci.thunder status
    port while running: the link should switch only after restarting Thunder.
 3. Stop and start the service and observe status within five seconds. Test
    the boot setting against /etc/init.d/thunder enabled.
-4. Switch between core and service logs. Test refresh, auto-scroll, copy and
+4. Open the Logs tab next to Basic settings and switch between core and service logs. Test refresh, auto-scroll, copy and
    clear view. Clearing the viewer preserves router log files.
 5. Repeat with narrow/mobile layout, light/dark themes and both languages.
 

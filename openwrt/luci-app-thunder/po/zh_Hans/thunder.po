@@ -60,7 +60,7 @@ msgid "Could not start initialization."
 msgstr "无法启动核心初始化"
 
 msgid "Disabled"
-msgstr "已关闭"
+msgstr "已禁用"
 
 msgid "Download directory"
 msgstr "下载目录"
@@ -157,6 +157,9 @@ msgstr "刷新"
 
 msgid "Remove stored password"
 msgstr "移除已保存的密码"
+
+msgid "Cancel password removal"
+msgstr "取消移除密码"
 
 msgid "Restart"
 msgstr "重启"
@@ -271,3 +274,39 @@ msgstr "重新检测"
 
 msgid "Resume refresh"
 msgstr "继续刷新"
+
+msgid "%d lines"
+msgstr "%d 行"
+
+msgid "Choose either a new password or removal."
+msgstr "请在设置新密码和移除密码之间选择一项。"
+
+msgid "Could not read Thunder settings."
+msgstr "无法读取迅雷设置。"
+
+msgid "Could not refresh Thunder logs."
+msgstr "无法刷新迅雷日志。"
+
+msgid "Could not refresh Thunder status."
+msgstr "无法刷新迅雷状态。"
+
+msgid "Invalid boot setting."
+msgstr "无效的开机启动设置。"
+
+msgid "Set a password for access beyond localhost or when using a username."
+msgstr "监听非本机地址或设置用户名时，必须设置密码。"
+
+msgid "Settings saved, but the service could not be restarted."
+msgstr "设置已保存，但服务重启失败。"
+
+msgid "Initialize the core before starting Thunder. Internet access is required."
+msgstr "请先联网初始化核心，再启动迅雷。"
+
+msgid "Manage the Thunder remote download service."
+msgstr "管理迅雷远程下载服务。"
+
+msgid "Default username: admin. Leave blank for password-only login."
+msgstr "默认用户名：admin。留空时仅验证密码。"
+
+msgid "Default password: admin123. Change it after installation."
+msgstr "默认密码：admin123。安装后请修改默认密码。"

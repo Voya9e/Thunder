@@ -158,6 +158,9 @@ msgstr ""
 msgid "Remove stored password"
 msgstr ""
 
+msgid "Cancel password removal"
+msgstr ""
+
 msgid "Restart"
 msgstr ""
 
@@ -270,4 +273,40 @@ msgid "Recheck"
 msgstr ""
 
 msgid "Resume refresh"
+msgstr ""
+
+msgid "%d lines"
+msgstr ""
+
+msgid "Choose either a new password or removal."
+msgstr ""
+
+msgid "Could not read Thunder settings."
+msgstr ""
+
+msgid "Could not refresh Thunder logs."
+msgstr ""
+
+msgid "Could not refresh Thunder status."
+msgstr ""
+
+msgid "Invalid boot setting."
+msgstr ""
+
+msgid "Set a password for access beyond localhost or when using a username."
+msgstr ""
+
+msgid "Settings saved, but the service could not be restarted."
+msgstr ""
+
+msgid "Initialize the core before starting Thunder. Internet access is required."
+msgstr ""
+
+msgid "Manage the Thunder remote download service."
+msgstr ""
+
+msgid "Default username: admin. Leave blank for password-only login."
+msgstr ""
+
+msgid "Default password: admin123. Change it after installation."
 msgstr ""

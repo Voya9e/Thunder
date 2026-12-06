@@ -2,7 +2,7 @@
 	"admin/services/thunder": {
 		"title": "Thunder",
 		"order": 90,
-		"action": { "type": "view", "path": "thunder/rpc" },
-		"depends": { "acl": [ "luci-app-thunder" ] }
+		"action": { "type": "view", "path": "thunder/manager" },
+		"depends": { "acl": [ "luci-app-thunder" ], "uci": { "thunder": true } }
 	}
 }

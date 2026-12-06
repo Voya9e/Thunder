@@ -1,6 +1,6 @@
 {
 	"luci-app-thunder": {
-		"description": "Manage the Thunder service through LuCI",
+		"description": "Read Thunder status, logs and masked settings, or manage the service",
 		"read": {
 			"ubus": {
 				"luci.thunder": [ "status", "logs", "config" ]
