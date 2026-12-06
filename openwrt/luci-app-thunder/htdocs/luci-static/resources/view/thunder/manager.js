@@ -145,7 +145,7 @@ function settingsForm(config, readonly, logs) {
 	const passwordHelp = config?.auth_password_set ?
 		_('Leave blank to keep the current password.') : _('Set a password for access beyond localhost.');
 	const password = field('auth_password', _('Panel password'),
-		_('Default password: admin123. Change it after installation.') + ' ' + passwordHelp);
+		_('Default password: admin. Change it after installation.') + ' ' + passwordHelp);
 	password.password = true;
 	let removePassword = false;
 	const renderPassword = password.renderWidget.bind(password);
@@ -290,8 +290,6 @@ return view.extend({
 			const messages = [];
 			if (statusError)
 				messages.push(_('Could not refresh Thunder status.'));
-			if (s.last_failure)
-				messages.push(_('Last service failure') + ': ' + s.last_failure);
 			if (status && !s.core_ready && !s.install_running)
 				messages.push(_('Initialize the core before starting Thunder. Internet access is required.'));
 			if (status && !s.bash_ready)

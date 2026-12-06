@@ -308,5 +308,5 @@ msgstr ""
 msgid "Default username: admin. Leave blank for password-only login."
 msgstr ""
 
-msgid "Default password: admin123. Change it after installation."
+msgid "Default password: admin. Change it after installation."
 msgstr ""

@@ -308,5 +308,5 @@ msgstr "管理迅雷远程下载服务。"
 msgid "Default username: admin. Leave blank for password-only login."
 msgstr "默认用户名：admin。留空时仅验证密码。"
 
-msgid "Default password: admin123. Change it after installation."
-msgstr "默认密码：admin123。安装后请修改默认密码。"
+msgid "Default password: admin. Change it after installation."
+msgstr "默认密码：admin。安装后请修改默认密码。"
