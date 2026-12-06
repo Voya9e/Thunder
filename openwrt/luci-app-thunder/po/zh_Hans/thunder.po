@@ -253,3 +253,21 @@ msgstr "留空时仅验证密码。"
 
 msgid "Last service failure"
 msgstr "最近一次服务故障"
+
+msgid "Copied"
+msgstr "已复制当前显示的日志。"
+
+msgid "Filter logs"
+msgstr "筛选日志内容"
+
+msgid "Keyword"
+msgstr "关键字"
+
+msgid "Pause refresh"
+msgstr "暂停刷新"
+
+msgid "Recheck"
+msgstr "重新检测"
+
+msgid "Resume refresh"
+msgstr "继续刷新"
