@@ -35,11 +35,14 @@ make package/feeds/thunder/thunder/compile
 
 ### Install packages over SSH on OpenWrt 25.12
 
-If you built unsigned local APKs, copy both packages to the router and install
-them with OpenWrt's APK package manager:
+If you built unsigned local APKs, copy the packages to the router and install
+them with OpenWrt's APK package manager. For Simplified Chinese, include
+`luci-i18n-thunder-zh-cn` and select Simplified Chinese in LuCI:
 
 ```sh
 apk add --allow-untrusted /tmp/thunder-*.apk /tmp/luci-app-thunder-*.apk
+# Also install the Thunder language pack for Simplified Chinese:
+apk add --allow-untrusted /tmp/luci-i18n-thunder-zh-cn-*.apk
 ```
 
 Use this only for packages obtained from a source you trust. This option applies

@@ -5,7 +5,10 @@
 const object = 'luci.thunder';
 
 function declare(method, params) {
-	return rpc.declare({ object, method, params, expect: { '': {} }, reject: true });
+	const call = rpc.declare({ object, method, params, expect: { '': {} }, reject: true });
+	return (...args) => call(...args).catch(() => {
+		throw new Error(_('RPC request failed'));
+	});
 }
 
 const access = rpc.declare({

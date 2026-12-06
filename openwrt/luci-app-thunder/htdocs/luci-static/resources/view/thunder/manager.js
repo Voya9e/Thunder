@@ -249,7 +249,11 @@ return view.extend({
 		}
 
 		async function saveSettings(restartService) {
-			await settings.map.parse();
+			try {
+				await settings.map.parse();
+			} catch (_) {
+				throw new Error(_('Check the highlighted settings.'));
+			}
 			const values = settings.values();
 			const response = thunder.check(await thunder.save(values));
 			const { auth_password, keep_password, ...publicValues } = values;

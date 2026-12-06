@@ -133,8 +133,8 @@ function createLogViewer() {
 		try {
 			await copyText(shown);
 			copied.textContent = _('Copied');
-		} catch (err) {
-			copied.textContent = err.message || _('Copy manually');
+		} catch (_) {
+			copied.textContent = _('Copy manually');
 		}
 	});
 

@@ -270,7 +270,7 @@ msgid "Pause refresh"
 msgstr "暂停刷新"
 
 msgid "Recheck"
-msgstr "重新检测"
+msgstr "重新检查"
 
 msgid "Resume refresh"
 msgstr "继续刷新"
@@ -310,3 +310,15 @@ msgstr "默认用户名：admin。留空时仅验证密码。"
 
 msgid "Default password: admin. Change it after installation."
 msgstr "默认密码：admin。安装后请修改默认密码。"
+
+msgid "Check the highlighted settings."
+msgstr "请检查标记有误的设置。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save & Apply"
+msgstr "保存并应用"
+
+msgid "Reset"
+msgstr "重置"

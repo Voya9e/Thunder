@@ -124,8 +124,11 @@ jobs:
         run: |
           printf '%s\n' \
             'CONFIG_PACKAGE_thunder=y' \
-            'CONFIG_PACKAGE_luci-app-thunder=y' >> .config
+            'CONFIG_PACKAGE_luci-app-thunder=y' \
+            'CONFIG_LUCI_LANG_zh_Hans=y' \
+            'CONFIG_PACKAGE_luci-i18n-thunder-zh-cn=y' >> .config
           make defconfig
+          grep -qx 'CONFIG_PACKAGE_luci-i18n-thunder-zh-cn=y' .config
 
       - name: Compile packages
         working-directory: ${{ runner.temp }}/openwrt-sdk
@@ -138,8 +141,8 @@ jobs:
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
           mkdir "$GITHUB_WORKSPACE/uploads"
-          for package in thunder luci-app-thunder; do
-            mapfile -t matches < <(find bin/packages/aarch64_cortex-a53 -type f -name "$package-$PACKAGE_VERSION.apk")
+          for package in thunder luci-app-thunder luci-i18n-thunder-zh-cn; do
+            mapfile -t matches < <(find bin/packages -type f -name "$package-$PACKAGE_VERSION.apk")
             if (( ${#matches[@]} != 1 )); then
               echo "Expected one $package-$PACKAGE_VERSION.apk, found ${#matches[@]}" >&2
               exit 1

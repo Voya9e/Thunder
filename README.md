@@ -104,7 +104,7 @@ it.
 
 向 `main` 提交或更新 PR 时，CI 执行 Rustfmt 检查。检查通过后合并 PR，合并产生的 `main` 推送触发 Release 工作流，使用 OpenWrt 25.12.6 的 mediatek/filogic SDK 为 RAX3000M eMMC 打包。发布标题采用北京时间的 `YYYYMMDD-rN` 版本号，标签为 `vYYYYMMDD-rN`，指向本次编译的提交。
 
-两个 APK 都生成后，自动发布到 [Releases](https://github.com/Voya9e/thunder/releases)。下载同一版本的 `thunder`（aarch64_cortex-a53 后端）和 `luci-app-thunder`（架构通用的 LuCI 界面）。需要重新构建时，可在已合并的 `main` 上手动运行 Release。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
+安装包自动发布到 [Releases](https://github.com/Voya9e/thunder/releases)。下载同一版本的 `thunder`（aarch64_cortex-a53 后端）和 `luci-app-thunder`（LuCI 界面）。使用简体中文时，一并安装 `luci-i18n-thunder-zh-cn`。需要重新构建时，可在已合并的 `main` 上手动运行 Release。手动推送 `v*` 标签仍可发布该标签，标签含 `alpha` 或 `beta` 时标为预发布。
 
 ### FAQ
  - 当前大重构，`OpenWrt` / `Docker` 后续再完善支持

@@ -310,3 +310,15 @@ msgstr ""
 
 msgid "Default password: admin. Change it after installation."
 msgstr ""
+
+msgid "Check the highlighted settings."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save & Apply"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
