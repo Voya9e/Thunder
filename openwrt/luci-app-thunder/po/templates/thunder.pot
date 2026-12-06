@@ -253,3 +253,21 @@ msgstr ""
 
 msgid "Last service failure"
 msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Filter logs"
+msgstr ""
+
+msgid "Keyword"
+msgstr ""
+
+msgid "Pause refresh"
+msgstr ""
+
+msgid "Recheck"
+msgstr ""
+
+msgid "Resume refresh"
+msgstr ""

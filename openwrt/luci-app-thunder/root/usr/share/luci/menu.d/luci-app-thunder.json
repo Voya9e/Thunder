@@ -1,23 +1,8 @@
 {
-	"admin/services/thunder/": {
+	"admin/services/thunder": {
 		"title": "Thunder",
 		"order": 90,
-		"action": { "type": "firstchild" },
+		"action": { "type": "view", "path": "thunder/rpc" },
 		"depends": { "acl": [ "luci-app-thunder" ] }
-	},
-	"admin/services/thunder/status": {
-		"title": "Overview",
-		"order": 10,
-		"action": { "type": "view", "path": "thunder/rpc" }
-	},
-	"admin/services/thunder/config": {
-		"title": "Settings",
-		"order": 20,
-		"action": { "type": "view", "path": "thunder/rpc" }
-	},
-	"admin/services/thunder/log": {
-		"title": "Logs",
-		"order": 30,
-		"action": { "type": "view", "path": "thunder/rpc" }
 	}
 }
