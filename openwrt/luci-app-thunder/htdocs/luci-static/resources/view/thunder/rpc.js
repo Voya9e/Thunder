@@ -32,6 +32,9 @@ const styles = `
 .th-alerts { display:grid; gap:.5rem; margin-bottom:.75rem; }
 .th-alerts:empty { display:none; }
 .th-alert { margin:0; border-radius:.5rem; }
+.th-notice { margin:.55rem 0; }
+.th-notice[data-tone="error"] { color:#dc2626; font-weight:600; }
+.th-save-feedback { text-align:right; }
 .th-env-strip { display:flex; flex-wrap:wrap; gap:.65rem 1.25rem; margin:0 0 .9rem; padding:.75rem 1rem; border:1px solid var(--th-line); border-radius:.65rem; font-size:.92em; }
 .th-env-item { display:inline-flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
 .th-env-label { opacity:.8; }
@@ -242,18 +245,25 @@ return view.extend({
 		const c = initialConfig || {};
 		let refreshing = null;
 
+		function showFeedback(el, text, isError) {
+			el.textContent = text || '';
+			el.hidden = !text;
+			el.dataset.tone = isError ? 'error' : '';
+		}
+
 		function runRpc(btn, method, argument) {
 			btn.disabled = true;
+			showFeedback(statusFeedback, '');
 			const call = argument === undefined ? calls[method]() : calls[method](argument);
 			return call.then(result => {
-				ui.addNotification(null, E('p', [
-					(result.error && _(result.error)) ||
+				const isError = !!(result.error || result.ok === false);
+				const text = (result.error && _(result.error)) ||
 					(result.message && _(result.message)) ||
-					(result.ok === false ? _('Operation failed') : _('Operation completed'))
-				]), result.error || result.ok === false ? 'error' : 'info');
+					(result.ok === false ? _('Operation failed') : _('Operation completed'));
+				showFeedback(statusFeedback, text, isError);
 				return refreshStatus();
 			}).catch(err => {
-				ui.addNotification(null, E('p', [ err.message || _('RPC request failed') ]), 'error');
+				showFeedback(statusFeedback, err.message || _('RPC request failed'), true);
 			}).finally(() => {
 				btn.disabled = false;
 				paintStatus();
@@ -275,6 +285,7 @@ return view.extend({
 		recheckBtn.addEventListener('click', () => refreshStatus());
 
 		const alertsBox = E('div', { class: 'th-alerts' });
+		const statusFeedback = E('p', { class: 'th-notice', role: 'status', hidden: true });
 
 		const versionEl = E('span');
 		const listenerEl = E('code');
@@ -309,6 +320,7 @@ return view.extend({
 				E('div', { class: 'th-toolbar-actions' }, [ initBtn, recheckBtn ])
 			]),
 			alertsBox,
+			statusFeedback,
 			E('div', { class: 'th-env-strip' }, [
 				E('span', { class: 'th-env-item' }, [ E('span', { class: 'th-env-label' }, _('Version')), versionEl ]),
 				E('span', { class: 'th-env-item' }, [ E('span', { class: 'th-env-label' }, _('Active listener')), listenerEl ]),
@@ -419,16 +431,23 @@ return view.extend({
 			]);
 		}
 
+		const saveFeedback = E('p', { class: 'th-notice th-save-feedback', role: 'status', hidden: true });
+
 		function saveSettings(applyRestart) {
 			const values = {};
 			Object.keys(fields).forEach(key => { values[key] = inputs[key].value; });
 			const m = values.bind.match(/^(\[[0-9a-f:.]+\]|[0-9.]+):(\d+)$/i);
 			const valid = m && (validation.parseIPv4(m[1]) || validation.parseIPv6(m[1].slice(1, -1))) && +m[2] >= 1 && +m[2] <= 65535;
 			const paths = [ values.config_path, values.download_path, values.mount_bind_download_path ];
-			if (!valid || paths.some(p => !/^\/[^\r\n=]*$/.test(p)) || !/^\d+$/.test(values.uid) || !/^\d+$/.test(values.gid))
-				return ui.addNotification(null, E('p', _('Check the listening address, port, absolute paths and numeric IDs.')), 'error');
-			if ((clear.checked || (!c.auth_password_set && !values.auth_password)) && (values.auth_user || ![ '127.0.0.1', '[::1]' ].includes(m[1])))
-				return ui.addNotification(null, E('p', _('Set a password for access beyond localhost.')), 'error');
+			if (!valid || paths.some(p => !/^\/[^\r\n=]*$/.test(p)) || !/^\d+$/.test(values.uid) || !/^\d+$/.test(values.gid)) {
+				showFeedback(saveFeedback, _('Check the listening address, port, absolute paths and numeric IDs.'), true);
+				return;
+			}
+			if ((clear.checked || (!c.auth_password_set && !values.auth_password)) && (values.auth_user || ![ '127.0.0.1', '[::1]' ].includes(m[1]))) {
+				showFeedback(saveFeedback, _('Set a password for access beyond localhost.'), true);
+				return;
+			}
+			showFeedback(saveFeedback, '');
 			saveApplyBtn.disabled = true;
 			saveBtn.disabled = true;
 			resetBtn.disabled = true;
@@ -458,18 +477,18 @@ return view.extend({
 					}
 					if (applyRestart) {
 						return calls.restart().then(restartRes => {
-							ui.addNotification(null, E('p', [
-								(restartRes.error && _(restartRes.error)) ||
-								(restartRes.ok === false ? _('Operation failed') : _('Operation completed'))
-							]), restartRes.error || restartRes.ok === false ? 'error' : 'info');
+							const isError = !!(restartRes.error || restartRes.ok === false);
+							const text = (restartRes.error && _(restartRes.error)) ||
+								(restartRes.ok === false ? _('Operation failed') : _('Operation completed'));
+							showFeedback(saveFeedback, text, isError);
 							return refreshStatus();
 						});
 					}
 				}
-				ui.addNotification(null, E('p', [ (result.error && _(result.error)) || _('Saved. Restart Thunder to apply.') ]), result.error ? 'error' : 'info');
+				showFeedback(saveFeedback, (result.error && _(result.error)) || _('Saved. Restart Thunder to apply.'), !!result.error);
 				return refreshStatus();
 			}).catch(err => {
-				ui.addNotification(null, E('p', [ err.message || _('RPC request failed') ]), 'error');
+				showFeedback(saveFeedback, err.message || _('RPC request failed'), true);
 			}).finally(() => {
 				saveApplyBtn.disabled = false;
 				saveBtn.disabled = false;
@@ -483,6 +502,7 @@ return view.extend({
 			Object.keys(fields).forEach(key => {
 				inputs[key].value = key === 'auth_password' ? '' : (c[key] || fields[key][1]);
 			});
+			showFeedback(saveFeedback, '');
 		}
 
 		const saveApplyBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply' }, _('Save & Apply'));
@@ -543,6 +563,7 @@ return view.extend({
 				basicPane,
 				logsPane
 			]),
+			saveFeedback,
 			E('div', { class: 'cbi-page-actions' }, [
 				saveApplyBtn,
 				saveBtn,
